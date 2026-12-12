@@ -572,6 +572,8 @@ export const en = {
     newPage: 'A new page at the end',
     moveCancel: 'Cancel',
     movedTo: 'Photo {n} is now on page {page}.',
+    /** Round 13: a photo pushed off its page by a photo made bigger. */
+    madeRoom: 'Photo {n} moved to page {page} to make room.',
     movedCovers:
       'Photo {n} is now on page {page}. There was no free space, so it covers another photo. Move it or make it smaller.',
     covers: 'Photo {a} covers part of photo {b}.',

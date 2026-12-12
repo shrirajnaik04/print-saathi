@@ -5,6 +5,8 @@ import { EDGE_MM, type LayoutPage, onePerPage, type Paper } from './onePerPage';
 export const GAP_MM = 10;
 /** "Best" = the fewest pages where every photo's shortest side is at least this (PLAN §G0). */
 export const MIN_BEST_MM = 40;
+/** Owner, round 13 ("9-10 max on each page when many are selected"): Use more pages never puts more on one page. */
+export const MAX_PER_PAGE = 9;
 /** All on one page warns below this (PLAN §G0, J1). */
 export const WARN_MM = 25;
 
@@ -256,7 +258,7 @@ export function bestPages(items: Item[], paper: Paper, direction?: 'portrait' | 
 }
 
 function bestRun(items: Item[], paper: Paper, direction?: 'portrait' | 'landscape'): LayoutPage[] {
-  for (let p = 1; p < items.length; p++) {
+  for (let p = Math.ceil(items.length / MAX_PER_PAGE); p < items.length; p++) {
     const pages = onPages(items, paper, p, direction);
     if (smallestSideMm(pages) >= MIN_BEST_MM) return pages;
   }

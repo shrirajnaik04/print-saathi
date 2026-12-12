@@ -3,7 +3,7 @@ import { type DocPage, type Job, type JobAction, jobReducer, nextItemIndex } fro
 import { isFull, uprightOf } from '../../core/layout/crop';
 import { freezeSizes, MIN_LONG_MM } from '../../core/layout/flow';
 import { overlaps, type Side, sideCrop, sideCropQuad, spotsFromPlan, storedPage } from '../../core/layout/free';
-import { movePhotoToPage, pageChoices } from '../../core/layout/movePage';
+import { makeRoom, movePhotoToPage, pageChoices } from '../../core/layout/movePage';
 import type { Box } from '../../core/layout/onePerPage';
 import { passportSize } from '../../core/layout/passport';
 import { angleOf, ownBox, shownDegrees, snap } from '../../core/layout/tilt';
@@ -492,6 +492,45 @@ export function Adjust({ go, params }: ScreenProps) {
         })
       : change(action);
   const free = kind === 'photos' && !!job?.spots && Object.keys(job.spots).length > 0;
+  // Owner, round 13 ("when resizing, why don't the other images get adjusted? On the first page it's getting adjusted"):
+  // a flowing page moves the others already; on a page placed by hand, the photos [item] now covers make room for it.
+  // Only photos it newly covers move (review: ones placed over it on purpose stay); one sent to another page is named.
+  const roomNote = useRef<string | null>(null);
+  const roomFor = (action: JobAction, item: number | null): JobAction => {
+    roomNote.current = null;
+    if (!job || kind !== 'photos' || item === null || !job.spots?.[item]) return action;
+    const after = jobReducer(job, action, job.updatedAt);
+    const drawn = paper.draw(after, aspects, docs.facts);
+    const before = paper.draw(job, aspects, docs.facts);
+    const spots = after.spots && makeRoom(drawn, after.spots, item, paper.photoEdgeMm(job), before);
+    if (!spots) return action;
+    const inPlan = new Set(drawn.pages.flatMap((p) => p.placements.map((x) => x.itemIndex)));
+    const pages = [
+      ...new Set(
+        Object.entries(spots)
+          .filter(([k]) => inPlan.has(Number(k)))
+          .map(([, v]) => v.page),
+      ),
+    ].sort((a, b) => a - b);
+    const here = drawn.pages.findIndex((p) => p.placements.some((x) => x.itemIndex === item));
+    const was = spotsFromPlan(drawn, after.spots);
+    const away = Object.entries(spots).filter(
+      ([k, v]) => inPlan.has(Number(k)) && pages.indexOf(v.page) !== here && was[Number(k)]?.page !== v.page,
+    );
+    roomNote.current = away.length
+      ? away.map(([k, v]) => fill(t.madeRoom, { n: numberOf(Number(k)), page: pages.indexOf(v.page) + 1 })).join(' ')
+      : null;
+    return { type: 'all', actions: [action, { type: 'setSpots', spots, sizes: {} }] };
+  };
+  /** Shows what [roomFor] moved to other pages once the change is saved (gone with the next change, as Move to page's). */
+  const noteRoom = async (saved: Promise<Job | null | false | undefined>) => {
+    const note = roomNote.current;
+    roomNote.current = null;
+    const next = await saved;
+    if (!next || !note) return;
+    moveNoteRev.current = next.rev;
+    setClipNote(note);
+  };
   // The pages placed by hand, in order (stored page numbers): To previous / To next page move between them. A removed
   // photo's place (kept for its Undo) is not a page (review, 2026-10-24).
   const placedPages = [
@@ -535,7 +574,7 @@ export function Adjust({ go, params }: ScreenProps) {
   const resizePhoto = (factor: number) => {
     if (!job || !plan || !where || sel === null) return;
     const sizes = { ...(job.sizes ?? freezeSizes(plan)), [sel]: ownLongMm(where.placement) * factor };
-    void onTop({ type: 'setSizes', sizes });
+    void noteRoom(onTop(roomFor({ type: 'setSizes', sizes }, sel)));
   };
   // Turned to any angle (owner, round 3): its quarter turns and tilt as one angle; Tilt left / right add 1° a tap.
   const angleNow = (item: number) => (job ? angleOf(job.turns[item] ?? 0, job.tilts?.[item] ?? 0) : 0);
@@ -789,7 +828,7 @@ export function Adjust({ go, params }: ScreenProps) {
     drag.current = null;
     const action = draftNow.current;
     setDraft(null);
-    if (action) void change(action);
+    if (action) void noteRoom(change(roomFor(action, sel)));
   };
   finishNow.current = finishDrag;
   const startDrag = (e: PointerEvent) => {
@@ -926,7 +965,7 @@ export function Adjust({ go, params }: ScreenProps) {
           size: long,
         }
       : { type: 'setSizes', sizes: { ...(job.sizes ?? freezeSizes(plan)), [item]: long } };
-    void change({ type: 'all', actions: [cutAction, sized] });
+    void noteRoom(change(roomFor({ type: 'all', actions: [cutAction, sized] }, item)));
   };
 
   // ---- drawing ------------------------------------------------------------------------------------------------------

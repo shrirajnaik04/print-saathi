@@ -1,0 +1,15 @@
+
+Found 1 error.
+ok   js: 49877 B gzip (budget 61440 B)
+ok   css: 7610 B gzip (budget 15360 B)
+  ok 1951 tests\e2e\shell.spec.ts:3286:1 › the print check mark stays small at big text on short screens (review I4) (2.6s)
+  ok 1986 tests\e2e\text.spec.ts:83:1 › the Text message screen: the box and its buttons are big enough, labelled, no sideways scroll at 320 px (526ms)
+  ok 1948 tests\e2e\shell.spec.ts:3206:1 › motion: nothing lasts longer than 400 ms on the main screens (3.2s)
+  ok 1985 tests\e2e\text.spec.ts:58:1 › Change → Text size → Extra large: more pages; the summary follows (818ms)
+  ok 1987 tests\e2e\text.spec.ts:71:1 › Ready → Edit text: the box holds the text; changed and Done, the print follows (629ms)
+
+  24 skipped
+  1963 passed (4.8m)
+
+
+[exited with code 0]

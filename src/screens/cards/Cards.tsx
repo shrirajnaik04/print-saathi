@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type IdCardSide, type IdCardSize, validQuad } from '../../core/job/job';
 import { FULL } from '../../core/layout/crop';
-import { moveSideStraight, quadOfBox, straightAspect } from '../../core/layout/quad';
+import { moveSideStraight, quadOfBox, shownQuad, straightAspect, uprightQuad } from '../../core/layout/quad';
 import { CARD_H_MM, CARD_W_MM, maxCardSets } from '../../core/plan/plan';
 import { en } from '../../i18n/en';
 import { fill } from '../../i18n/fill';
@@ -175,6 +175,18 @@ export function landscapeQuad(q: number[], aspect: number): number[] {
   if (len(0) + len(2) >= len(1) + len(3)) return q;
   // Start one corner later: the first side is then a long one, still clockwise.
   return [...q.slice(2), ...q.slice(0, 2)];
+}
+
+/**
+ * Owner, round 13 ("neither turning right nor left"): the quarter turns that show the photo the way its card prints.
+ * The card's top is its frame's first side (as it will be saved, lying), so the photo turns back by that side's own
+ * quarter, then by the card's [turns]. [aspect]: the photo's width ÷ height.
+ */
+export function cardViewTurns(q: number[], aspect: number, turns: number): number {
+  const l = landscapeQuad(q, aspect);
+  const deg = (Math.atan2((l[3] ?? 0) - (l[1] ?? 0), ((l[2] ?? 0) - (l[0] ?? 0)) * aspect) * 180) / Math.PI;
+  const own = ((Math.round(deg / 90) % 4) + 4) % 4;
+  return (((turns - own) % 4) + 4) % 4;
 }
 
 /** The straightened image of each card (made by the engine), refreshed when its corners change. */
@@ -569,7 +581,11 @@ export function FixCorners({ go, params }: ScreenProps) {
   if (gone) return <JobGone go={go} title={t.fixTitle} />;
   const aspect = card?.page !== undefined ? pageAspect : (aspects.get(card?.item ?? -1) ?? 4 / 3);
   const src = card?.page !== undefined ? pageSrc : srcOf(card?.item ?? -1);
-  const nudge = (d: number) => q && setQuad(moveSideStraight(q, side, d));
+  // The photo turned as the card prints (round 13); the frame is kept on the photo the way it was taken.
+  // From the saved frame, so moving a side (or Whole photo) never swings the photo under the finger (review).
+  const kept = card?.quad ?? q;
+  const view = kept ? cardViewTurns(kept, aspect, card?.turns ?? 0) : 0;
+  const nudge = (d: number) => q && setQuad(uprightQuad(moveSideStraight(shownQuad(q, view), side, d), view));
   const preSrc = card && shown ? preview({ ...card, quad: shown }) : undefined;
   // Round 12: the card prints as a card, so a frame of another shape stretches it.
   const stretched = !!q && !!aspect && notCardShaped(q, aspect);
@@ -585,10 +601,10 @@ export function FixCorners({ go, params }: ScreenProps) {
       {q && (
         <CropFrame
           src={src}
-          turns={0}
-          aspect={aspect}
-          quad={q}
-          onChange={setQuad}
+          turns={view}
+          aspect={view % 2 === 1 ? 1 / aspect : aspect}
+          quad={shownQuad(q, view)}
+          onChange={(next) => setQuad(uprightQuad(next, view))}
           side={side}
           onSide={setSide}
           label={title}

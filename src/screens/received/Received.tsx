@@ -4,6 +4,7 @@ import { isStorageFull } from '../../core/intake/messages';
 import { type Job, type JobAction, type JobLayout, normalizeJob } from '../../core/job/job';
 import { saveChange } from '../../core/job/save';
 import { unprintableText } from '../../core/job/unprintable';
+import { MAX_PER_PAGE } from '../../core/layout/layouts';
 import { en } from '../../i18n/en';
 import { fill } from '../../i18n/fill';
 import { PHOTO_TYPES, PrintEngine, type ThumbResult } from '../../native/printEngine';
@@ -327,9 +328,11 @@ export function Received({ go, params }: ScreenProps) {
         <>
           <h2>{t.ask}</h2>
           <div class="stack rise">
+            {/* Owner, round 13: many photos go on more pages first (at most 9 on a page), not all on one. */}
+            {printable.length > MAX_PER_PAGE && choice('morePages', t.morePages, 'photos', 'morePages')}
             {choice('allOnOne', t.allOnOne, 'photos', 'allOnOne')}
             {choice('onePerPage', t.onePerPage, 'files', 'onePerPage')}
-            {choice('morePages', t.morePages, 'photos', 'morePages')}
+            {printable.length <= MAX_PER_PAGE && choice('morePages', t.morePages, 'photos', 'morePages')}
             <Tile icon="passport" title={t.passport} onClick={() => void passport()} />
             {/* ID card copy (Phase 14): for one or two photos (a card's front and back). */}
             {printable.length >= 1 && printable.length <= 2 && (

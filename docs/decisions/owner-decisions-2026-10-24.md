@@ -116,3 +116,6 @@ The owner's requests and their answers to the questions asked, in order. The spe
 | 74 | Sharpness | "No blurry images show anywhere ... even when we crop retain quality." | Screen pictures at 1536 px (was 640), page pictures 640 (was 320) |
 | 75 | One on each page | "Why not centred? ... ask crop mode for each image before sending to the page ... for multiple or just one" | Photos centred; corners screen for each photo in turn, Skip the rest |
 | 76 | ID cards | "Cannot be properly stretched ... selection area wrong direction"; "hope vertical cards (voter ID, driving licence) are handled and auto-detected" | Card-shape warning and Card shape button; face looked for at quarter turns so standing cards print standing |
+| 77 | Many photos | "When so many are selected let it get auto adjusted on other pages … 9-10 max on each page" | Use more pages puts at most 9 on a page and comes first when there are more than 9 photos; All on one page stays as a choice |
+| 78 | Resize on a hand-placed page | "When resizing why other images don't get adjusted? On first page it's getting adjusted" | The photos it now covers move to the nearest free place (else the next page with room, else a new page) |
+| 79 | Card Turn | "Neither turning right and left after clicking turn left or right" | The corners screen's photo turns with the card, as it prints |

@@ -502,6 +502,14 @@ Use a job of 6 photos on one page ("All on one page"), then a second job with "O
 | AI7 | On the card edge screen drag a side bar so the frame is tall | A note says the card will look stretched; **Card shape** makes the frame card-shaped | ☐ ☐ |
 | AI8 | The photo where the card could not be stretched properly | Send me that photo (or a screenshot with the frame) if it still happens | ☐ ☐ |
 
+## §AJ Room when a photo grows, many photos on more pages, card Turn (Phase 51), 10 min
+
+| # | What to do | What to check | Result |
+|---|---|---|---|
+| AJ1 | Share 18 photos | The first choice is **Use more pages**; Ready shows 2 pages of 9 (no page has more than 9). All on one page is still there below it | ☐ ☐ |
+| AJ2 | Adjust photos, Move to page on one photo (any page), then on another page choose a photo and tap **Bigger** or drag its corner | The photos it would cover move out of its way (to free space on that page, or to the next page when the page is full); no "covers part of photo" note | ☐ ☐ |
+| AJ3 | Aadhaar back photographed sideways: on the corners screen tap **Turn right**, then **Turn left** | The photo with its frame turns each time, the way the card will print | ☐ ☐ |
+
 ## Decisions only you can make
 
 | Topic | Choice | My recommendation |

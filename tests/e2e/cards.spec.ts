@@ -624,3 +624,23 @@ test('standing cards on Big size: Adjust says their real share (about 160 %), Bi
   await expect(title(page)).toHaveText('Ready to print');
   await expect(page.getByText(new RegExp(`ID card · ${big} %`))).toBeVisible();
 });
+
+// Owner, round 13: "neither turning right nor left after clicking turn left or right" on the card's corners screen.
+test('Turn right and Turn left turn the photo with its frame on the corners screen', async ({ page }) => {
+  await page.goto('/?mockIntake=2');
+  await button(page, 'ID card copy').click();
+  await expect(title(page)).toHaveText('Front of the card');
+  const photo = page.locator('.crop-stage img');
+  await expect(photo).toHaveAttribute('style', /rotate\(0deg\)/);
+  await button(page, 'Turn right').click();
+  await expect(photo).toHaveAttribute('style', /rotate\(90deg\)/);
+  await button(page, 'Turn right').click();
+  await expect(photo).toHaveAttribute('style', /rotate\(180deg\)/);
+  await button(page, 'Turn left').click();
+  await button(page, 'Turn left').click();
+  await expect(photo).toHaveAttribute('style', /rotate\(0deg\)/);
+  // Review: a frame changed by hand (here Whole photo on an upright photo, taller than wide) never swings the photo.
+  await button(page, 'Whole photo').click();
+  await page.waitForTimeout(400);
+  await expect(photo).toHaveAttribute('style', /rotate\(0deg\)/);
+});

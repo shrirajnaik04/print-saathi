@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cardFrame, cardShaped, landscapeQuad, notCardShaped, pickCards } from './Cards';
+import { cardFrame, cardShaped, cardViewTurns, landscapeQuad, notCardShaped, pickCards } from './Cards';
 
 const q1 = [0.1, 0.1, 0.6, 0.12, 0.58, 0.45, 0.12, 0.43];
 const q2 = [0.15, 0.52, 0.85, 0.52, 0.85, 0.92, 0.15, 0.92];
@@ -202,5 +202,26 @@ describe('a card inside another card is part of it', () => {
   });
   it('two separate cards are both kept', () => {
     expect(pickCards([{ index: 1, state: 'ok', cards: [card(q1, 0.9), card(q2, 0.9)] }])).toHaveLength(2);
+  });
+});
+
+// Owner, round 13: "neither turning right nor left" on the card's corners screen: the photo with the frame must turn
+// with the card, so it shows the card the way it prints.
+describe('the corners screen shows the photo turned as the card prints (round 13)', () => {
+  const lying = [0.1, 0.2, 0.9, 0.2, 0.9, 0.7, 0.1, 0.7];
+  it('a card lying the photo’s way up: the card’s own turns', () => {
+    expect(cardViewTurns(lying, 4 / 3, 0)).toBe(0);
+    expect(cardViewTurns(lying, 4 / 3, 1)).toBe(1);
+    expect(cardViewTurns(lying, 4 / 3, 3)).toBe(3);
+  });
+  it('a card whose top is the photo’s right side: shown turned back a quarter, then its own turns', () => {
+    // Its corners start top right of the photo and run down the right side first (the card lies on its left side).
+    const onSide = [0.9, 0.1, 0.9, 0.9, 0.2, 0.9, 0.2, 0.1];
+    expect(cardViewTurns(onSide, 3 / 4, 0)).toBe(3);
+    expect(cardViewTurns(onSide, 3 / 4, 1)).toBe(0);
+  });
+  it('a frame drawn standing is read as the card it saves: lying, long side first', () => {
+    const standing = [0.3, 0.1, 0.6, 0.1, 0.6, 0.9, 0.3, 0.9];
+    expect(cardViewTurns(standing, 1, 0)).toBe(cardViewTurns(landscapeQuad(standing, 1), 1, 0));
   });
 });

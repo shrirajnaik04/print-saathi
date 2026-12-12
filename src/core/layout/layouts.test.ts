@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { allOnOne, bestPages, GAP_MM, MIN_BEST_MM, onPages, smallestSideMm } from './layouts';
+import { allOnOne, bestPages, GAP_MM, MAX_PER_PAGE, MIN_BEST_MM, onPages, smallestSideMm } from './layouts';
 import { A4, EDGE_MM, type LayoutPage } from './onePerPage';
 
 const MM = 72 / 25.4;
@@ -88,8 +88,21 @@ describe('layout engine (PLAN §G0)', () => {
     const pages = bestPages(many, A4);
     expect(pages.length).toBeGreaterThan(1);
     expect(smallestSideMm(pages)).toBeGreaterThanOrEqual(MIN_BEST_MM);
-    // ... and not more pages than needed.
-    expect(smallestSideMm(onPages(many, A4, pages.length - 1))).toBeLessThan(MIN_BEST_MM);
+    // ... and not more pages than needed: one fewer would make photos too small or put more than 9 on a page.
+    const fewer = onPages(many, A4, pages.length - 1);
+    expect(smallestSideMm(fewer) < MIN_BEST_MM || fewer.some((p) => p.placements.length > MAX_PER_PAGE)).toBe(true);
+  });
+
+  // Owner, round 13: "when so many are selected let it get auto adjusted on other pages … 9-10 max on each page".
+  it('Use more pages: never more than 9 photos on a page, spread evenly', () => {
+    const small = items(Array.from({ length: 18 }, () => 4 / 3));
+    // One page could hold them all at 4 cm; still two pages of nine.
+    const pages = bestPages(small, A4);
+    expect(pages.map((p) => p.placements.length)).toEqual([9, 9]);
+    expect(bestPages(items(Array.from({ length: 10 }, () => 4 / 3)), A4).map((p) => p.placements.length)).toEqual([
+      5, 5,
+    ]);
+    expect(bestPages(items(Array.from({ length: 9 }, () => 4 / 3)), A4)).toHaveLength(1);
   });
 
   it('exactly N pages: balanced groups in order, one direction for every page', () => {
